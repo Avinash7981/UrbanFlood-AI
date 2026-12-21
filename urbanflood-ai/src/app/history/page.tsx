@@ -69,7 +69,7 @@ export default function HistoryPage() {
             <Clock className="h-5 w-5 text-muted-foreground" />
             Historical Events
           </h1>
-          <p className="text-muted-foreground mt-1">There are no historical flood events recorded for this city yet. Check back later or explore another city&apos;s data.</p>
+          <p className="text-muted-foreground mt-1">Explore {events.length} modelled flood events for {currentCity.name}. Select an event to inspect its rainfall and affected zones.</p>
         </div>
         <DemoBadge label="MODELLED" />
       </div>
