@@ -564,7 +564,7 @@ export function MapView({
           ...(initialViewStateOverride || {})
         }}
         mapStyle={filteredMapStyle as any}
-        terrain={enabledLayers['terrain'] ? { source: 'terrain-dem', exaggeration: 1.5 } : undefined}
+        terrain={process.env.NEXT_PUBLIC_TERRAIN_URL && enabledLayers['terrain'] ? { source: 'terrain-dem', exaggeration: 1.5 } : undefined}
         interactiveLayerIds={interactiveLayerIds}
         onClick={handleInteractiveClick}
         onMouseEnter={onMouseEnter}
@@ -628,10 +628,10 @@ export function MapView({
           </Source>
         )}
 
-        <Source
+        {process.env.NEXT_PUBLIC_TERRAIN_URL && <Source
           id="terrain-dem"
           type="raster-dem"
-          tiles={['http://localhost:8000/static/tiles/dem/{z}/{x}/{y}.png']}
+          tiles={[process.env.NEXT_PUBLIC_TERRAIN_URL]}
           encoding="mapbox"
           tileSize={256}
           maxzoom={14}
@@ -649,7 +649,7 @@ export function MapView({
               'hillshade-accent-color': '#000000'
             }}
           />
-        </Source>
+        </Source>}
 
         {/* Flood-Safe Route Layers */}
         {safeRoute && safeRoute.fastest && enabledLayers['safe-route'] !== false && (

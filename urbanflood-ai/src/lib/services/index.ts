@@ -14,7 +14,7 @@ import { hyderabadAlerts } from '@/data/cities/hyderabad/alerts';
 import { hyderabadAnalytics } from '@/data/cities/hyderabad/analytics';
 import { hyderabadInfrastructure } from '@/data/cities/hyderabad/infrastructure';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 // --- City ---
 export async function fetchCity(id: string): Promise<CityConfig | undefined> {
@@ -22,8 +22,9 @@ export async function fetchCity(id: string): Promise<CityConfig | undefined> {
 }
 
 export async function fetchCities(): Promise<CityConfig[]> {
+  if (!API_BASE_URL) return listCities();
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
     const response = await fetch(`${apiUrl}/cities`, { cache: 'no-store' });
     if (!response.ok) {
       console.warn('API returned error status, falling back to static cities', response.status);
@@ -63,8 +64,9 @@ export async function fetchFloodZones(cityId: string): Promise<FloodZoneCollecti
 
 // --- Water Bodies ---
 export async function fetchWaterBodies(cityId: string): Promise<WaterBodyCollection | null> {
+  if (!API_BASE_URL) return null;
   try {
-    const res = await fetch(`http://localhost:8000/api/v1/cities/${cityId}/waterbodies`);
+    const res = await fetch(`${API_BASE_URL}/cities/${cityId}/waterbodies`);
     if (!res.ok) {
       if (res.status === 404) return null;
       throw new Error(`Failed to fetch water bodies for city ${cityId}`);
@@ -79,8 +81,9 @@ export async function fetchWaterBodies(cityId: string): Promise<WaterBodyCollect
 
 // --- Terrain ---
 export async function fetchTerrainElevation(cityId: string, lon: number, lat: number): Promise<number | null> {
+  if (!API_BASE_URL) return null;
   try {
-    const res = await fetch(`http://localhost:8000/api/v1/cities/${cityId}/terrain/elevation?lon=${lon}&lat=${lat}`);
+    const res = await fetch(`${API_BASE_URL}/cities/${cityId}/terrain/elevation?lon=${lon}&lat=${lat}`);
     if (!res.ok) return null;
     const data = await res.json();
     return data.elevation;
@@ -92,8 +95,11 @@ export async function fetchTerrainElevation(cityId: string, lon: number, lat: nu
 
 // --- Drainage ---
 export async function fetchDrainage(cityId: string): Promise<DrainageNetwork | null> {
+  if (!API_BASE_URL) return cityId === 'hyderabad'
+    ? {segments: hyderabadDrainage, nodes: {type: 'FeatureCollection', features: []}}
+    : null;
   try {
-    const res = await fetch(`http://localhost:8000/api/v1/cities/${cityId}/drainage/network`);
+    const res = await fetch(`${API_BASE_URL}/cities/${cityId}/drainage/network`);
     if (!res.ok) {
       if (res.status === 404) return null;
       throw new Error(`Failed to fetch drainage for city ${cityId}`);
@@ -107,6 +113,7 @@ export async function fetchDrainage(cityId: string): Promise<DrainageNetwork | n
 }
 
 export async function simulateDrainageFailure(cityId: string, nodeId: string): Promise<SimulateFailureResponse | null> {
+  if (!API_BASE_URL) return null;
   try {
     const response = await fetch(`${API_BASE_URL}/cities/${cityId}/drainage/simulate-failure`, {
       method: 'POST',
@@ -122,6 +129,7 @@ export async function simulateDrainageFailure(cityId: string, nodeId: string): P
 }
 
 export async function traceDrainageNetwork(cityId: string, nodeId: string, direction: 'upstream' | 'downstream'): Promise<TraceResponse | null> {
+  if (!API_BASE_URL) return null;
   try {
     const response = await fetch(`${API_BASE_URL}/cities/${cityId}/drainage/trace`, {
       method: 'POST',
@@ -137,6 +145,7 @@ export async function traceDrainageNetwork(cityId: string, nodeId: string, direc
 }
 
 export async function fetchDrainageStatistics(cityId: string): Promise<DrainageStatistics | null> {
+  if (!API_BASE_URL) return null;
   try {
     const response = await fetch(`${API_BASE_URL}/cities/${cityId}/drainage/statistics`);
     if (!response.ok) return null;

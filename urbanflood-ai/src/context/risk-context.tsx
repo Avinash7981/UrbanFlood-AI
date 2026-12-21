@@ -52,22 +52,12 @@ export function RiskProvider({ children }: { children: React.ReactNode }) {
         if (!active) return;
         setWeatherData(wData);
 
-        const wbRes = await fetch(`/api/v1/cities/${currentCity.id}/waterbodies`).catch(() => null);
-        let wb = null;
-        if (wbRes?.ok) {
-          wb = await wbRes.json();
+        const {fetchWaterBodies, fetchInfrastructure} = await import('@/lib/services');
+        const [wb, infra] = await Promise.all([fetchWaterBodies(currentCity.id), fetchInfrastructure(currentCity.id)]);
+        if (active) {
+          setWaterBodies(wb as unknown as GeoJSONFeatureCollection | null);
+          setInfrastructure(infra);
         }
-        if (active) setWaterBodies(wb);
-
-        const infraRes = await fetch(`/api/v1/cities/${currentCity.id}/infrastructure`).catch(() => null);
-        let infra = null;
-        if (infraRes?.ok) {
-          infra = await infraRes.json();
-        } else if (currentCity.id === 'hyderabad') {
-          const { hyderabadInfrastructure } = await import('@/data/cities/hyderabad/infrastructure');
-          infra = hyderabadInfrastructure;
-        }
-        if (active) setInfrastructure(infra);
       } catch (e) {
         console.error('Error loading base risk data:', e);
       }

@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CityProvider } from "@/context/city-context";
 import { RiskProvider } from "@/context/risk-context";
 import { AppShell } from "@/components/layout/app-shell";
-
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "UrbanFlood AI — Urban Flood Nowcasting Platform",
@@ -35,13 +22,14 @@ export const metadata: Metadata = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: {children: React.ReactNode}) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
+      className={`dark h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <div role="note" style={{position:"fixed",bottom:4,left:"50%",transform:"translateX(-50%)",zIndex:9999,background:"#392208",color:"#ffdf95",fontSize:12,padding:"5px 12px",borderRadius:8,pointerEvents:"none",width:"max-content",maxWidth:"95vw"}}>Simulation only · Never use for alerts, navigation or emergency decisions</div>
         <CityProvider>
           <RiskProvider>
             <TooltipProvider delay={200}>
