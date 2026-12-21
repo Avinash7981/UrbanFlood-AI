@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { fetchWeatherApi } from 'openmeteo';
+import { hyderabadRainfall } from '@/data/cities/hyderabad/rainfall';
 import { getCity } from '@/data/cities';
 
 export const revalidate = 900; // Cache for 15 minutes to avoid rate limits
@@ -102,6 +103,26 @@ export async function GET(
     
   } catch (error) {
     console.error('Weather API Error:', error);
+    const {city} = await params;
+    const config = getCity(city);
+    if (city === 'hyderabad' && config) {
+      const now = Date.now();
+      const reading = (offset: number, rain: number) => ({
+        timestamp: new Date(now + offset * 60000).toISOString(),
+        rain, precipitation:rain, showers:0, cloud_cover:85,
+        surface_pressure:950, soil_moisture_0_to_1cm:0.32, soil_moisture_1_to_3cm:0.30,
+        precipitation_probability:80
+      });
+      const {history, forecast, current} = hyderabadRainfall;
+      return NextResponse.json({
+        is_mock:true,
+        location:{name:config.name,latitude:config.center[1],longitude:config.center[0],timezone:config.timezone},
+        current:reading(0,current.intensityMmHr),
+        hourly:history.filter((_,i)=>i%2===0).map((h,i)=>reading((i-6)*60,h.intensityMmHr)),
+        minutely_15:forecast.map(p=>reading(p.offsetMinutes,p.intensityMmHr)),
+        daily:[]
+      },{headers:{'Cache-Control':'public, max-age=300'}});
+    }
     // Return graceful fallback data so the app doesn't crash if Open-Meteo fails
     return NextResponse.json({
       location: { name: 'Unknown', latitude: 0, longitude: 0, timezone: 'Asia/Kolkata' },

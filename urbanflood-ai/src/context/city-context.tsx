@@ -16,7 +16,7 @@ interface CityContextType {
 const CityContext = createContext<CityContextType | undefined>(undefined);
 
 export function CityProvider({ children }: { children: React.ReactNode }) {
-  const [currentCity, setCurrentCity] = useState<CityConfig | null>(getDefaultCity());
+  const [currentCity, setCurrentCity] = useState<CityConfig | null>(getCity('hyderabad') || getDefaultCity());
   const [cities, setCities] = useState<CityConfig[]>(listCities());
   const [isLoading, setIsLoading] = useState(true);
 
@@ -26,7 +26,7 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
         const data = await fetchCities();
         setCities(data);
         if (data.length > 0) {
-          const defaultCity = data.find(c => c.id === 'india') || data[0];
+          const defaultCity = data.find(c => c.id === 'hyderabad') || data[0];
           setCurrentCity(defaultCity);
         } else {
           setCurrentCity(null);

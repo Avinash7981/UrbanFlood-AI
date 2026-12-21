@@ -74,7 +74,7 @@ export default function RainfallPage() {
     timestamp: h.timestamp,
     intensityMmHr: h.precipitation,
     accumulationMm: h.rain,
-    source: 'gauge'
+    source: weatherData.is_mock ? 'mock' : 'gauge'
   }));
 
   const forecast: RainfallForecastPoint[] = [0, 30, 60, 90, 120, 180].map(offset => {
@@ -109,7 +109,7 @@ export default function RainfallPage() {
         <div>
           <h1 className="text-lg font-semibold text-foreground">Weather & Rainfall</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Real-time conditions and short-term forecast for {currentCity?.name} via Open-Meteo
+            {weatherData.is_mock ? 'Sample rainfall for the simulation' : 'Weather data from Open-Meteo'} · {currentCity?.name}
           </p>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function RainfallPage() {
             ))}
           </div>
           <p className="text-[10px] text-muted-foreground mt-2">
-            Forecast powered by Open-Meteo. Uses 15-minute resolution where available.
+            {weatherData.is_mock ? 'Illustrative rainfall only. The weather feed is unavailable.' : 'Open-Meteo forecast. Uses 15-minute resolution where available.'}
           </p>
         </CardContent>
       </Card>

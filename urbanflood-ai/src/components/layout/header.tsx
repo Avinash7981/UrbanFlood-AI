@@ -12,7 +12,7 @@ import Link from 'next/link';
 
 export function Header() {
   const { currentCity } = useCity();
-  const { activeAlerts } = useRisk();
+  const { activeAlerts, weatherData } = useRisk();
   const [citySelectorOpen, setCitySelectorOpen] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
   const [timeStr, setTimeStr] = React.useState('--:--');
@@ -60,7 +60,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
             <Radio className="h-3 w-3 text-risk-low animate-pulse" />
-            <span>System Online</span>
+            <span>{weatherData?.is_mock ? 'Sample rainfall' : 'Simulation'}</span>
           </div>
           <div className="hidden sm:block text-xs text-muted-foreground min-w-[100px] text-right">
             {mounted ? `Updated ${timeStr}` : 'Updating...'}
