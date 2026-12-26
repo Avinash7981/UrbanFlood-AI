@@ -2,7 +2,11 @@
 
 [Open the Hyderabad demo](https://urbanflood-avinash7981.onrender.com)
 
-Explore how rainfall, drainage and local flood exposure appear together on a city map. Hyderabad is the pilot city with the most complete sample layers. The national view and other cities have less coverage.
+Explore rainfall, drainage and flood exposure in Hyderabad. This pilot city has the most complete sample layers.
+
+![UrbanFlood AI — The Hyderabad dashboard combines a city map, sample weather and model indicators.](docs/screenshots/urbanflood-ai.png)
+
+*The Hyderabad dashboard combines a city map, sample weather and model indicators.*
 
 **Educational simulation only.** The maps, alerts and route comparisons do not establish current conditions or safe travel. Follow official local guidance for any emergency.
 
